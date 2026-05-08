@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐸 Лягушка-прыгушка</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(180deg, #87CEEB 0%, #5a9e4b 40%, #3d7a33 55%, #2d5a27 70%, #1a3a15 100%);
+            cursor: none;
+            position: relative;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Водная поверхность */
+        .water {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 40%;
+            background: linear-gradient(180deg,
+                rgba(40, 120, 180, 0.6) 0%,
+                rgba(30, 90, 150, 0.8) 30%,
+                rgba(20, 60, 120, 0.9) 100%);
+            border-top: 3px solid rgba(100, 200, 255, 0.3);
+        }
+
+        .water::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 100px,
+                rgba(100, 200, 255, 0.05) 100px,
+                rgba(100, 200, 255, 0.05) 200px
+            );
+            animation: waterFlow 8s linear infinite;
+        }
+
+        @keyframes waterFlow {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(200px); }
+        }
+
+        /* Кувшинки */
+        .lily-pad {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #2d8a2d, #1a5c1a);
+            border-radius: 50%;
+            clip-path: polygon(50% 50%, 100% 30%, 95% 70%, 50% 100%, 5% 70%, 0% 30%);
+            opacity: 0.8;
+        }
+
+        .lily-pad::after {
+            content: '🌸';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 24px;
+        }
+
+        /* Облака */
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50px;
+            animation: cloudMove 20s linear infinite;
+        }
+
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+        }
+
+        .cloud1 { width: 120px; height: 40px; top: 60px; left: -150px; animation-duration: 25s; }
+        .cloud1::before { width: 60px; height: 60px; top: -30px; left: 20px; }
+        .cloud1::after { width: 40px; height: 40px; top: -20px; left: 60px; }
+
+        .cloud2 { width: 100px; height: 35px; top: 120px; left: -120px; animation-duration: 30s; animation-delay: 5s; }
+        .cloud2::before { width: 50px; height: 50px; top: -25px; left: 15px; }
+        .cloud2::after { width: 35px; height: 35px; top: -15px; left: 50px; }
+
+        .cloud3 { width: 140px; height: 45px; top: 30px; left: -180px; animation-duration: 35s; animation-delay: 10s; }
+        .cloud3::before { width: 70px; height: 70px; top: -35px; left: 25px; }
+        .cloud3::after { width: 50px; height: 50px; top: -25px; left: 70px; }
+
+        @keyframes cloudMove {
+            0% { transform: translateX(-200px); }
+            100% { transform: translateX(calc(100vw + 200px)); }
+        }
+
+        /* Заголовок */
+        .title {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5), 0 0 20px rgba(0,255,0,0.3);
+            z-index: 10;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        .score {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+            font-size: 18px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* Лягушка */
+        .frog-container {
+            position: absolute;
+            width: 80px;
+            height: 60px;
+            z-index: 100;
+            transition: none;
+            pointer-events: none;
+        }
+
+        .frog {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Тело */
+        .frog-body {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 40px;
+            background: radial-gradient(ellipse at 50% 40%, #5cb85c, #3a8a3a);
+            border-radius: 50% 50% 45% 45%;
+            box-shadow: inset -3px -3px 8px rgba(0,0,0,0.2),
+                        inset 3px 3px 8px rgba(255,255,255,0.1);
+        }
+
+        /* Пятна на теле */
+        .frog-body::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 12px;
+            width: 8px;
+            height: 6px;
+            background: rgba(0,0,0,0.15);
+            border-radius: 50%;
+            box-shadow:
+                15px 5px 0 2px rgba(0,0,0,0.1),
+                8px 15px 0 1px rgba(0,0,0,0.12);
+        }
+
+        /* Голова */
+        .frog-head {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 30px;
+            background: radial-gradient(ellipse at 50% 60%, #5cb85c, #3a8a3a);
+            border-radius: 50% 50% 40% 40%;
+            z-index: 2;
+        }
+
+        /* Глаза-выпуклости */
+        .eye-bulge {
+            position: absolute;
+            top: -12px;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, #5cb85c, #3a8a3a);
+            border-radius: 50%;
+            z-index: 3;
+        }
+
+        .eye-bulge.left { left: 5px; }
+        .eye-bulge.right { right: 5px; }
+
+        /* Белки глаз */
+        .eye-white {
+            position: absolute;
+            top: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 14px;
+            height: 14px;
+            background: radial-gradient(circle, #ffffff, #e8e8e8);
+            border-radius: 50%;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        /* Зрачки */
+        .pupil {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 7px;
+            height: 7px;
+            background: radial-gradient(circle, #1a1a1a, #333);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease-out;
+        }
+
+        .pupil::after {
+            content: '';
+            position: absolute;
+            top: 1px;
+            right: 1px;
+            width: 3px;
+            height: 3px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        /* Рот */
+        .mouth {
+            position: absolute;
+            bottom: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 8px;
+            border-bottom: 2.5px solid #2a6a2a;
+            border-radius: 0 0 50% 50%;
+        }
+
+        /* Щёчки */
+        .cheek {
+            position: absolute;
+            bottom: 10px;
+            width: 10px;
+            height: 6px;
+            background: rgba(255, 150, 150, 0.4);
+            border-radius: 50%;
+        }
+
+        .cheek.left { left: 3px; }
+        .cheek.right { right: 3px; }
+
+        /* Передние лапки */
+        .front-leg {
+            position: absolute;
+            bottom: -5px;
+            width: 12px;
+            height: 20px;
+            background: linear-gradient(180deg, #4a9a4a, #3a8a3a);
+            border-radius: 6px;
+            z-index: 1;
+            transform-origin: top center;
+        }
+
+        .front-leg.left {
+            left: 10px;
+            transform: rotate(15deg);
+        }
+
+        .front-leg.right {
+            right: 10px;
+            transform: rotate(-15deg);
+        }
+
+        /* Пальцы передних лап */
+        .front-leg::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 16px;
+            height: 6px;
+            background: #4a9a4a;
+            border-radius: 50%;
+        }
+
+        /* Задние лапки */
+        .back-leg {
+            position: absolute;
+            bottom: -8px;
+            width: 18px;
+            height: 25px;
+            background: linear-gradient(180deg, #4a9a4a, #3a8a3a);
+            border-radius: 10px;
+            z-index: 0;
+            transform-origin: top center;
+        }
+
+        .back-leg.left {
+            left: 2px;
+            transform: rotate(25deg);
+        }
+
+        .back-leg.right {
+            right: 2px;
+            transform: rotate(-25deg);
+        }
+
+        .back-leg::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 22px;
+            height: 8px;
+            background: #4a9a4a;
+            border-radius: 50%;
+        }
+
+        /* Анимация прыжка */
+        .frog-container.jumping .frog-body {
+            animation: bodyStretch 0.4s ease-out;
+        }
+
+        .frog-container.jumping .back-leg.left {
+            animation: legKickLeft 0.4s ease-out;
+        }
+
+        .frog-container.jumping .back-leg.right {
+            animation: legKickRight 0.4s ease-out;
+        }
+
+        @keyframes bodyStretch {
+            0% { transform: translateX(-50%) scaleX(1) scaleY(1); }
+            30% { transform: translateX(-50%) scaleX(0.8) scaleY(1.2); }
+            60% { transform: translateX(-50%) scaleX(1.1) scaleY(0.9); }
+            100% { transform: translateX(-50%) scaleX(1) scaleY(1); }
+        }
+
+        @keyframes legKickLeft {
+            0% { transform: rotate(25deg); }
+            30% { transform: rotate(45deg); }
+            60% { transform: rotate(10deg); }
+            100% { transform: rotate(25deg); }
+        }
+
+        @keyframes legKickRight {
+            0% { transform: rotate(-25deg); }
+            30% { transform: rotate(-45deg); }
+            60% { transform: rotate(-10deg); }
+            100% { transform: rotate(-25deg); }
+        }
+
+        /* Тень лягушки */
+        .frog-shadow {
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 50%;
+            z-index: 0;
+        }
+
+        .frog-container.jumping .frog-shadow {
+            animation: shadowShrink 0.4s ease-out;
+        }
+
+        @keyframes shadowShrink {
+            0% { transform: translateX(-50%) scaleX(1); opacity: 0.2; }
+            30% { transform: translateX(-50%) scaleX(0.5); opacity: 0.1; }
+            60% { transform: translateX(-50%) scaleX(1.2); opacity: 0.25; }
+            100% { transform: translateX(-50%) scaleX(1); opacity: 0.2; }
+        }
+
+        /* Рябь на воде */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid rgba(100, 200, 255, 0.6);
+            pointer-events: none;
+            animation: rippleExpand 0.8s ease-out forwards;
+            z-index: 50;
+        }
+
+        @keyframes rippleExpand {
+            0% {
+                width: 10px;
+                height: 10px;
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+            100% {
+                width: 80px;
+                height: 30px;
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        /* Мухи */
+        .fly {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            z-index: 90;
+            pointer-events: none;
+        }
+
+        .fly::before {
+            content: '🪰';
+            font-size: 14px;
+        }
+
+        .fly.eaten {
+            animation: flyEat 0.3s ease-out forwards;
+        }
+
+        @keyframes flyEat {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        /* Язык лягушки */
+        .tongue {
+            position: absolute;
+            top: 25px;
+            left: 50%;
+            width: 3px;
+            height: 0;
+            background: #e55;
+            border-radius: 2px;
+            z-index: 5;
+            transform-origin: top center;
+            transition: none;
+            pointer-events: none;
+        }
+
+        .tongue.shooting {
+            animation: tongueShoot 0.3s ease-out forwards;
+        }
+
+        @keyframes tongueShoot {
+            0% { height: 0; opacity: 1; }
+            40% { height: 40px; opacity: 1; }
+            60% { height: 40px; opacity: 1; }
+            100% { height: 0; opacity: 1; }
+        }
+
+        /* Травинки */
+        .grass {
+            position: absolute;
+            bottom: 38%;
+            width: 100%;
+            height: 60px;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .grass-blade {
+            position: absolute;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to top, #2d5a27, #4a9a3a);
+            border-radius: 2px 2px 0 0;
+            transform-origin: bottom center;
+            animation: grassSway 3s ease-in-out infinite;
+        }
+
+        @keyframes grassSway {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        /* Подсказка */
+        .hint {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255,255,255,0.7);
+            font-size: 14px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            z-index: 10;
+            pointer-events: none;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Бабочки */
+        .butterfly {
+            position: absolute;
+            font-size: 20px;
+            z-index: 8;
+            pointer-events: none;
+            animation: butterflyFloat 10s ease-in-out infinite;
+        }
+
+        @keyframes butterflyFloat {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(30px, -20px) rotate(10deg); }
+            50% { transform: translate(-20px, -40px) rotate(-5deg); }
+            75% { transform: translate(40px, -10px) rotate(8deg); }
+        }
+
+        /* Солнце */
+        .sun {
+            position: absolute;
+            top: 30px;
+            right: 60px;
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, #FFE87C, #FFD700);
+            border-radius: 50%;
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.5), 0 0 80px rgba(255, 215, 0, 0.2);
+            z-index: 1;
+            animation: sunPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes sunPulse {
+            0%, 100% { box-shadow: 0 0 40px rgba(255,215,0,0.5), 0 0 80px rgba(255,215,0,0.2); }
+            50% { box-shadow: 0 0 60px rgba(255,215,0,0.6), 0 0 120px rgba(255,215,0,0.3); }
+        }
+
+        /* Камыши */
+        .reeds {
+            position: absolute;
+            bottom: 30%;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .reed {
+            position: absolute;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to top, #5a3a1a, #8a6a3a);
+            border-radius: 2px;
+            transform-origin: bottom center;
+            animation: reedSway 4s ease-in-out infinite;
+        }
+
+        .reed::after {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 8px;
+            height: 16px;
+            background: #5a3a1a;
+            border-radius: 4px;
+        }
+
+        @keyframes reedSway {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sun"></div>
+    <div class="cloud cloud1"></div>
+    <div class="cloud cloud2"></div>
+    <div class="cloud cloud3"></div>
+
+    <div class="title">🐸 Лягушка-прыгушка 🐸</div>
+    <div class="score">Съедено мух: <span id="flyCount">0</span> 🪰</div>
+
+    <div class="water"></div>
+
+    <div class="grass" id="grass"></div>
+
+    <div class="frog-container" id="frogContainer">
+        <div class="frog">
+            <div class="frog-head">
+                <div class="eye-bulge left">
+                    <div class="eye-white">
+                        <div class="pupil" id="pupilLeft"></div>
+                    </div>
+                </div>
+                <div class="eye-bulge right">
+                    <div class="eye-white">
+                        <div class="pupil" id="pupilRight"></div>
+                    </div>
+                </div>
+                <div class="mouth"></div>
+                <div class="cheek left"></div>
+                <div class="cheek right"></div>
+            </div>
+            <div class="frog-body"></div>
+            <div class="front-leg left"></div>
+            <div class="front-leg right"></div>
+            <div class="back-leg left"></div>
+            <div class="back-leg right"></div>
+            <div class="frog-shadow"></div>
+            <div class="tongue" id="tongue"></div>
+        </div>
+    </div>
+
+    <div class="hint">🖱️ Двигай мышкой — лягушка будет прыгать за ней! Кликни — лягушка съест муху!</div>
+
+    <script>
+        const frog = document.getElementById('frogContainer');
+        const pupilLeft = document.getElementById('pupilLeft');
+        const pupilRight = document.getElementById('pupilRight');
+        const tongue = document.getElementById('tongue');
+        const flyCountEl = document.getElementById('flyCount');
+        const grassContainer = document.getElementById('grass');
+
+        // Состояние
+        let mouseX = window.innerWidth / 2;
+        let mouseY = window.innerHeight / 2;
+        let frogX = window.innerWidth / 2 - 40;
+        let frogY = window.innerHeight * 0.55 - 30;
+        let targetX = frogX;
+        let targetY = frogY;
+        let isJumping = false;
+        let flyCounter = 0;
+        let jumpCooldown = false;
+
+        // Инициализация
+        frog.style.left = frogX + 'px';
+        frog.style.top = frogY + 'px';
+
+        // Создаём кувшинки
+        function createLilyPads() {
+            const positions = [
+                { x: '15%', y: '65%' },
+                { x: '75%', y: '72%' },
+                { x: '45%', y: '80%' },
+                { x: '85%', y: '60%' },
+                { x: '25%', y: '85%' },
+            ];
+
+            positions.forEach(pos => {
+                const pad = document.createElement('div');
+                pad.className = 'lily-pad';
+                pad.style.left = pos.x;
+                pad.style.top = pos.y;
+                pad.style.transform = `rotate(${Math.random() * 360}deg)`;
+                document.body.appendChild(pad);
+            });
+        }
+
+        // Создаём траву
+        function createGrass() {
+            for (let i = 0; i < 40; i++) {
+                const blade = document.createElement('div');
+                blade.className = 'grass-blade';
+                blade.style.left = (i * 2.5 + Math.random() * 2) + '%';
+                blade.style.height = (20 + Math.random() * 40) + 'px';
+                blade.style.animationDelay = (Math.random() * 3) + 's';
+                blade.style.animationDuration = (2 + Math.random() * 2) + 's';
+                grassContainer.appendChild(blade);
+            }
+        }
+
+        // Создаём камыши
+        function createReeds() {
+            for (let i = 0; i < 8; i++) {
+                const reed = document.createElement('div');
+                reed.className = 'reed';
+                reed.style.left = (10 + Math.random() * 80) + '%';
+                reed.style.height = (60 + Math.random() * 80) + 'px';
+                reed.style.animationDelay = (Math.random() * 4) + 's';
+                document.body.appendChild(reed);
+            }
+        }
+
+        // Создаём бабочек
+        function createButterflies() {
+            const butterflies = ['🦋', '🦋', '🦋'];
+            butterflies.forEach((emoji, i) => {
+                const bf = document.createElement('div');
+                bf.className = 'butterfly';
+                bf.textContent = emoji;
+                bf.style.left = (20 + Math.random() * 60) + '%';
+                bf.style.top = (10 + Math.random() * 30) + '%';
+                bf.style.animationDelay = (i * 3) + 's';
+                bf.style.animationDuration = (8 + Math.random() * 6) + 's';
+                document.body.appendChild(bf);
+            });
+        }
+
+        // Создаём мух
+        let flies = [];
+        function spawnFly() {
+            const fly = document.createElement('div');
+            fly.className = 'fly';
+            const fx = 50 + Math.random() * (window.innerWidth - 100);
+            const fy = 100 + Math.random() * (window.innerHeight * 0.45);
+            fly.style.left = fx + 'px';
+            fly.style.top = fy + 'px';
+            document.body.appendChild(fly);
+            flies.push({ el: fly, x: fx, y: fy, alive: true });
+        }
+
+        // Рябь при приземлении
+        function createRipple(x, y) {
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => {
+                    const ripple = document.createElement('div');
+                    ripple.className = 'ripple';
+                    ripple.style.left = x + 'px';
+                    ripple.style.top = y + 'px';
+                    document.body.appendChild(ripple);
+                    setTimeout(() => ripple.remove(), 800);
+                }, i * 150);
+            }
+        }
+
+        // Глаза следят за мышкой
+        function updateEyes() {
+            const frogCenterX = frogX + 40;
+            const frogCenterY = frogY + 15;
+
+            const dx = mouseX - frogCenterX;
+            const dy = mouseY - frogCenterY;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            const maxOffset = 3;
+
+            const offsetX = (dx / dist) * Math.min(maxOffset, dist * 0.02);
+            const offsetY = (dy / dist) * Math.min(maxOffset, dist * 0.02);
+
+            pupilLeft.style.transform = `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px))`;
+            pupilRight.style.transform = `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px))`;
+        }
+
+        // Прыжок
+        function jump() {
+            if (jumpCooldown) return;
+            jumpCooldown = true;
+
+            const dx = targetX - frogX;
+            const dy = targetY - frogY;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+
+            if (dist < 10) {
+                jumpCooldown = false;
+                return;
+            }
+
+            isJumping = true;
+            frog.classList.add('jumping');
+
+            // Определяем направление поворота
+            if (dx < 0) {
+                frog.style.transform = 'scaleX(-1)';
+            } else {
+                frog.style.transform = 'scaleX(1)';
+            }
+
+            const duration = Math.min(500, 200 + dist * 0.5);
+            const startX = frogX;
+            const startY = frogY;
+            const jumpHeight = Math.min(80, 20 + dist * 0.15);
+            let startTime = null;
+
+            function animate(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const elapsed = timestamp - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                // Параболическая траектория
+                const ease = progress;
+                frogX = startX + dx * ease;
+                frogY = startY + dy * ease - jumpHeight * Math.sin(Math.PI * ease);
+
+                frog.style.left = frogX + 'px';
+                frog.style.top = frogY + 'px';
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    frogX = targetX;
+                    frogY = targetY;
+                    frog.style.left = frogX + 'px';
+                    frog.style.top = frogY + 'px';
+                    isJumping = false;
+                    frog.classList.remove('jumping');
+                    createRipple(frogX + 40, frogY + 55);
+                    jumpCooldown = false;
+
+                    // Проверяем, попали ли на муху
+                    checkFlyCatch();
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // Поймать муху
+        function checkFlyCatch() {
+            const frogCX = frogX + 40;
+            const frogCY = frogY + 30;
+
+            flies.forEach((fly, index) => {
+                if (!fly.alive) return;
+                const dx = frogCX - fly.x;
+                const dy = frogCY - fly.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist < 50) {
+                    fly.alive = false;
+                    fly.el.classList.add('eaten');
+                    flyCounter++;
+                    flyCountEl.textContent = flyCounter;
+
+                    // Анимация языка
+                    tongue.classList.add('shooting');
+                    setTimeout(() => {
+                        tongue.classList.remove('shooting');
+                        fly.el.remove();
+                        flies.splice(index, 1);
+                    }, 300);
+                }
+            });
+        }
+
+        // Обработчик движения мыши
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+
+            targetX = mouseX - 40;
+            targetY = mouseY - 30;
+
+            updateEyes();
+
+            if (!isJumping) {
+                const dx = targetX - frogX;
+                const dy = targetY - frogY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist > 60) {
+                    jump();
+                }
+            }
+        });
+
+        // Клик — прыжок к точке
+        document.addEventListener('click', (e) => {
+            targetX = e.clientX - 40;
+            targetY = e.clientY - 30;
+            jump();
+        });
+
+        // Авто-спавн мух
+        function autoSpawnFly() {
+            if (flies.length < 5) {
+                spawnFly();
+            }
+            setTimeout(autoSpawnFly, 3000 + Math.random() * 4000);
+        }
+
+        // Двигаем живых мух
+        function moveFlies() {
+            flies.forEach(fly => {
+                if (!fly.alive) return;
+                fly.x += (Math.random() - 0.5) * 30;
+                fly.y += (Math.random() - 0.5) * 20;
+                fly.x = Math.max(20, Math.min(window.innerWidth - 20, fly.x));
+                fly.y = Math.max(80, Math.min(window.innerHeight * 0.5, fly.y));
+                fly.el.style.left = fly.x + 'px';
+                fly.el.style.top = fly.y + 'px';
+            });
+            requestAnimationFrame(moveFlies);
+        }
+
+        // Инициализация сцены
+        createLilyPads();
+        createGrass();
+        createReeds();
+        createButterflies();
+
+        // Спавним начальных мух
+        for (let i = 0; i < 3; i++) {
+            spawnFly();
+        }
+
+        autoSpawnFly();
+        moveFlies();
+
+        // Адаптация к размеру окна
+        window.addEventListener('resize', () => {
+            mouseX = window.innerWidth / 2;
+            mouseY = window.innerHeight / 2;
+        });
+    </script>
+</body>
+</html>
